@@ -1,0 +1,35 @@
+# Site généré (reconstruit automatiquement par GitHub)
+dist/
+.astro/
+
+# Outils installés par npm (dossier marqué pour qu'iCloud ne le synchronise pas)
+node_modules/
+
+# Journaux
+npm-debug.log*
+
+# Notes de travail internes (gardées uniquement sur cet ordinateur)
+CLAUDE.md
+.claude/
+
+# Secrets
+.env
+.env.production
+
+# Fichiers système
+.DS_Store
+.idea/
+
+# Photos sources en haute définition (trop lourdes pour Git : seules les versions préparées pour le web vont dans src/assets/)
+/*.jpg
+/*.jpeg
+/*.JPG
+/*.RAF
+/*.CR3
+/*.NEF
+/*.tif
+/*.tiff
+
+# Maquettes graphiques temporaires (supprimées après le choix de la direction)
+src/pages/maquettes/
+public/maquettes/
