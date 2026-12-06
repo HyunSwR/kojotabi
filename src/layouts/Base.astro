@@ -1,26 +1,69 @@
 ---
-// Gabarit commun à toutes les pages : langue, titre, liens vers les autres langues.
-import { languages, type Lang } from '../i18n/ui';
+// Gabarit commun à toutes les pages : polices, couleurs, en-tête, pied de page, barre de réservation.
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import BookingBar from '../components/BookingBar.astro';
+import { langs, t, type Lang, type PageKey, path } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
+  page: PageKey;
   title: string;
+  description?: string;
+  overlayHeader?: boolean; // en-tête posé sur une photo plein écran
 }
-const { lang, title } = Astro.props;
+const { lang, page, title, description = t(lang, 'meta.description'), overlayHeader = false } = Astro.props;
 const base = import.meta.env.BASE_URL;
 ---
 
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
-    {Object.keys(languages).map((l) => (
-      <link rel="alternate" hreflang={l} href={new URL(`${base}${l}/`, Astro.site)} />
-    ))}
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    {langs.map((l) => <link rel="alternate" hreflang={l} href={new URL(path(l, page), Astro.site)} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(path('ja', page), Astro.site)} />
+    <meta name="theme-color" content="#E5E1D7" />
+    <!-- Polices allégées (voir scripts/subset-fonts.mjs), chargées en priorité -->
+    <link rel="preload" href={`${base}fonts/zen-kaku-gothic-new-400.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}fonts/zen-kaku-gothic-new-700.woff2`} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={`
+      @font-face { font-family: 'Zen Kaku Gothic New'; font-weight: 400; font-display: swap; src: url('${base}fonts/zen-kaku-gothic-new-400.woff2') format('woff2'); }
+      @font-face { font-family: 'Zen Kaku Gothic New'; font-weight: 700; font-display: swap; src: url('${base}fonts/zen-kaku-gothic-new-700.woff2') format('woff2'); }
+      @font-face { font-family: 'Archivo'; font-weight: 300 700; font-display: swap; src: url('${base}fonts/archivo.woff2') format('woff2'); }
+    `} />
   </head>
   <body>
-    <slot />
+    <Header lang={lang} page={page} overlay={overlayHeader} />
+    <main><slot /></main>
+    <Footer lang={lang} />
+    <BookingBar lang={lang} />
   </body>
 </html>
+
+<style is:global>
+  :root {
+    --tuffeau: #E5E1D7;  /* pierre de tuffeau des châteaux */
+    --slate: #363C44;    /* ardoise des toits */
+    --loire: #3C6C8C;    /* bleu de Loire */
+    --sky: #D3DFE7;      /* ciel pâle */
+    --sun: #E6AE45;      /* lumière de fin de journée, très peu utilisée */
+    --white: #FFFFFF;
+    --gothic: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    --wide: 'Archivo', 'Zen Kaku Gothic New', sans-serif; /* Archivo en largeur 125 % */
+    --gutter: clamp(1rem, 4vw, 3rem);
+    --radius: 14px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--tuffeau); color: var(--slate); font-family: var(--gothic); font-size: 16px; line-height: 1.85; padding-bottom: 5.5rem; }
+  :lang(en) body, :lang(fr) body { line-height: 1.65; }
+  img, picture { display: block; max-width: 100%; }
+  a { color: inherit; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; border-radius: 4px; }
+  .wide { font-family: var(--wide); }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  @media (min-width: 900px) { body { padding-bottom: 0; } }
+</style>

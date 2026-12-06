@@ -1,0 +1,76 @@
+---
+// Affiche une photo de src/assets/photos/ en plusieurs tailles et trois formats :
+// AVIF (le plus léger), WebP, puis JPEG pour les navigateurs anciens.
+// Chaque téléphone ou écran télécharge seulement la taille et le format dont il a besoin.
+// Réglages de compression testés : nets à l'œil, deux à trois fois plus légers que l'original.
+// Si la photo n'existe pas (ex. photo provisoire absente en ligne), affiche « Photo à venir ».
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: string; // chemin dans src/assets/photos/, ex. 'chambord-01.jpg'
+  alt: string;
+  placeholder: string; // texte affiché si la photo manque
+  sizes: string; // largeur d'affichage, pour que le navigateur choisisse la bonne taille
+  widths?: number[];
+  priority?: boolean; // true pour la photo d'accroche (chargée en premier)
+  position?: string;
+  class?: string;
+}
+
+const {
+  src, alt, placeholder, sizes,
+  widths = [640, 960, 1280, 1600, 2048, 2560],
+  priority = false, position = '50% 50%', class: className,
+} = Astro.props;
+
+// Qualité par format (AVIF et WebP n'utilisent pas la même échelle)
+const QUALITY = { avif: 60, webp: 78, jpeg: 80 } as const;
+
+// Chargement à la demande : seules les photos réellement affichées sont traitées et publiées.
+const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/photos/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG}');
+const loader = files[`/src/assets/photos/${src}`];
+const image = loader ? (await loader()).default : undefined;
+
+let sources: { type: string; srcset: string }[] = [];
+let fallback: { src: string; srcset: string; width: number; height: number } | undefined;
+
+if (image) {
+  const ws = widths.filter((w) => w < image.width);
+  if (!ws.length || ws[ws.length - 1] < image.width * 0.9) ws.push(Math.min(image.width, widths[widths.length - 1]));
+  const build = async (format: keyof typeof QUALITY) => {
+    const variants = await Promise.all(ws.map((w) => getImage({ src: image, width: w, format, quality: QUALITY[format] })));
+    return variants.map((v, i) => ({ url: v.src, w: ws[i] }));
+  };
+  const [avif, webp, jpeg] = await Promise.all([build('avif'), build('webp'), build('jpeg')]);
+  const toSet = (list: { url: string; w: number }[]) => list.map((v) => `${v.url} ${v.w}w`).join(', ');
+  sources = [{ type: 'image/avif', srcset: toSet(avif) }, { type: 'image/webp', srcset: toSet(webp) }];
+  const mid = jpeg[Math.min(1, jpeg.length - 1)];
+  fallback = { src: mid.url, srcset: toSet(jpeg), width: image.width, height: image.height };
+}
+---
+
+{image && fallback ? (
+  <picture class={className}>
+    {sources.map((s) => <source type={s.type} srcset={s.srcset} sizes={sizes} />)}
+    <img
+      src={fallback.src}
+      srcset={fallback.srcset}
+      sizes={sizes}
+      alt={alt}
+      width={fallback.width}
+      height={fallback.height}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+      decoding={priority ? 'sync' : 'async'}
+      style={`object-position: ${position}`}
+    />
+  </picture>
+) : (
+  <div class:list={['photo-soon', className]} role="img" aria-label={alt}><span>{placeholder}</span></div>
+)}
+
+<style>
+  .photo-soon { display: grid; place-items: center; width: 100%; height: 100%; background: var(--slate); color: var(--tuffeau); font-size: .85rem; }
+  .photo-soon span { opacity: .7; }
+</style>

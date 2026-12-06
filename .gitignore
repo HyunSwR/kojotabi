@@ -1,6 +1,8 @@
 # Site généré (reconstruit automatiquement par GitHub)
 dist/
 .astro/
+# Polices allégées, refabriquées à chaque construction (scripts/subset-fonts.mjs)
+public/fonts/
 
 # Outils installés par npm (dossier marqué pour qu'iCloud ne le synchronise pas)
 node_modules/
@@ -29,7 +31,9 @@ CLAUDE.md
 /*.NEF
 /*.tif
 /*.tiff
+ressources img/
 
 # Maquettes graphiques temporaires (supprimées après le choix de la direction)
 src/pages/maquettes/
 public/maquettes/
+src/assets/photos/temp/

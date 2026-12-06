@@ -1,0 +1,31 @@
+---
+// Pied de page : pages légales (accessibles uniquement ici) et réseaux.
+import { path, t, type Lang, type PageKey } from '../i18n/ui';
+import { site } from '../data/site';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const legal: { key: PageKey; label: string }[] = [
+  { key: 'legal', label: t(lang, 'legal.legal') },
+  { key: 'terms', label: t(lang, 'legal.terms') },
+  { key: 'privacy', label: t(lang, 'legal.privacy') },
+  { key: 'imageRights', label: t(lang, 'legal.imageRights') },
+];
+---
+
+<footer class="site-footer">
+  <p class="name wide">{site.name}</p>
+  <ul>
+    {site.instagram && <li><a href={site.instagram} rel="me">Instagram</a></li>}
+    {site.line && <li><a href={site.line}>LINE</a></li>}
+    {legal.map((l) => <li><a href={path(lang, l.key)}>{l.label}</a></li>)}
+  </ul>
+</footer>
+
+<style>
+  .site-footer { margin-top: clamp(4rem, 10vw, 7rem); padding: 2rem var(--gutter) 2.5rem; border-top: 1px solid rgb(54 60 68 / .15); font-size: .8rem; }
+  .name { font-weight: 700; margin: 0 0 .75rem; font-size: .9rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; }
+  a { text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>

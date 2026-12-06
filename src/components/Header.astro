@@ -1,0 +1,67 @@
+---
+// En-tête : nom du site, menu, choix de la langue.
+// Sur mobile, le menu se replie derrière un bouton (fonctionne sans JavaScript).
+import { languages, langs, path, t, type Lang, type PageKey } from '../i18n/ui';
+import { site } from '../data/site';
+
+interface Props { lang: Lang; page: PageKey; overlay?: boolean; }
+const { lang, page, overlay = false } = Astro.props;
+const links: { key: PageKey; label: string }[] = [
+  { key: 'plans', label: t(lang, 'nav.plans') },
+  { key: 'chateaux', label: t(lang, 'nav.chateaux') },
+  { key: 'faq', label: t(lang, 'nav.faq') },
+  { key: 'contact', label: t(lang, 'nav.contact') },
+];
+const short = { ja: '日本語', en: 'EN', fr: 'FR' } as const;
+---
+
+<header class:list={['site-header', { overlay }]}>
+  <a class="brand wide" href={path(lang, 'home')}>{site.name}</a>
+
+  <nav class="links" aria-label={t(lang, 'nav.menu')}>
+    {links.map((l) => <a href={path(lang, l.key)} aria-current={l.key === page ? 'page' : undefined}>{l.label}</a>)}
+  </nav>
+
+  <div class="right">
+    <nav class="langs" aria-label={t(lang, 'nav.languages')}>
+      {langs.map((l) => (
+        <a href={path(l, page)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined} title={languages[l]}>{short[l]}</a>
+      ))}
+    </nav>
+    <details class="menu">
+      <summary>{t(lang, 'nav.menu')}</summary>
+      <nav aria-label={t(lang, 'nav.menu')}>
+        {links.map((l) => <a href={path(lang, l.key)} aria-current={l.key === page ? 'page' : undefined}>{l.label}</a>)}
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  .site-header { display: flex; align-items: center; gap: .75rem 1.5rem; padding: 1rem var(--gutter); }
+  .brand { min-width: 0; overflow-wrap: anywhere; }
+  .site-header.overlay { position: absolute; top: 0; left: 0; right: 0; z-index: 5; color: var(--white); }
+  .brand { font-weight: 700; font-size: 1.05rem; text-decoration: none; line-height: 1.3; margin-right: auto; }
+  .links { display: none; gap: 1.75rem; font-size: .9rem; }
+  .links a { text-decoration: none; padding-block: .25rem; }
+  .links a:hover, .links a[aria-current] { text-decoration: underline; text-underline-offset: .45em; text-decoration-thickness: 1.5px; }
+  .right { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; }
+  .langs { display: flex; gap: .1rem; font-family: var(--wide); font-size: .8rem; }
+  .langs a { text-decoration: none; padding: .25rem .55rem; border-radius: 99px; white-space: nowrap; }
+  .langs a:lang(ja) { font-family: var(--gothic); }
+  .menu summary { white-space: nowrap; }
+  .langs a[aria-current] { background: var(--slate); color: var(--tuffeau); }
+  .overlay .langs a[aria-current] { background: var(--white); color: var(--slate); }
+
+  .menu { position: relative; }
+  .menu summary { list-style: none; cursor: pointer; font-size: .85rem; font-weight: 500; padding: .3rem .75rem; border: 1.5px solid currentColor; border-radius: 99px; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu nav { position: absolute; right: 0; top: calc(100% + .5rem); min-width: 13rem; background: var(--white); color: var(--slate); border-radius: var(--radius); box-shadow: 0 10px 30px rgb(20 26 32 / .2); padding: .5rem; display: grid; }
+  .menu nav a { text-decoration: none; padding: .7rem 1rem; border-radius: 8px; }
+  .menu nav a:hover, .menu nav a[aria-current] { background: var(--tuffeau); }
+
+  @media (min-width: 900px) {
+    .links { display: flex; }
+    .menu { display: none; }
+  }
+</style>
